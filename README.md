@@ -1,8 +1,7 @@
-# ⏱️ CRONOMETRO DE DISCIPLINA
+⏱️ CRONOMETRO DE DISCIPLINA
+"LA FALTA DE DISCIPLINA ESCONDE TU VIDA QUE QUIERES"
 
-> *"LA FALTA DE DISCIPLINA ESCONDE TU VIDA QUE QUIERES"*
-
-Aplicación web minimalista de enfoque y seguimiento diario diseñada con una estética monocromática en negro puro (`#000000`) y blanco (`#FFFFFF`), inspirada en la tipografía y fluidez de iOS.
+Es una web creada para medir el tiempo real de enfoque diario con un cronómetro que arranca desde cero y avisa con sonido al iniciar, acompañar la rutina con la hora local automática, llevar el registro de racha con fecha y hora de cada avance y organizar las tareas del día marcándolas al completarlas.
 
 ## ✨ Características principales
 
