@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CRONOMETRO DE DISCIPLINA — keybyitaliano.dev</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        apple: [
+                            '-apple-system',
+                            'BlinkMacSystemFont',
+                            '"SF Pro Display"',
+                            '"SF Pro Text"',
+                            '"Helvetica Neue"',
+                            'Arial',
+                            'sans-serif'
+                        ],
+                    },
+                    colors: {
+                        pureblack: '#000000',
+                        purewhite: '#FFFFFF',
+                        iosgray: '#1C1C1E',
+                        iosborder: '#2C2C2E',
+                        iosmuted: '#8E8E93'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Enlace a tu hoja de estilos -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-pureblack text-purewhite min-h-screen flex flex-col justify-between px-5 py-6 sm:px-10 sm:py-9 relative">
+
+    <!-- BOTÓN SUPERIOR DERECHA: ICONO DE DOCUMENTO (LISTA DE TAREAS) -->
+    <div class="fixed top-5 right-5 sm:top-8 sm:right-9 z-30">
+        <button id="openTasksBtn"
+                aria-label="Abrir lista de tareas"
+                title="Lista de tareas de disciplina"
+                class="ios-modern-btn relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.12] hover:border-white/30 text-purewhite flex items-center justify-center shadow-[0_8px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">
+            <!-- Ícono SVG Documento / Papel -->
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+            <!-- Indicador sutil de tareas pendientes -->
+            <span id="pendingTasksDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-purewhite ring-2 ring-pureblack"></span>
+        </button>
+    </div>
+
+    <!-- ENCABEZADO SUPERIOR: TÍTULO Y FRASE MOTIVACIONAL -->
+    <header class="w-full flex flex-col items-center text-center pt-10 sm:pt-4 px-10 z-10">
+        <h1 class="text-2xl sm:text-4xl md:text-5xl font-bold tracking-[0.22em] uppercase text-purewhite leading-tight">
+            CRONOMETRO DE DISCIPLINA
+        </h1>
+        <p class="mt-3 sm:mt-4 text-xs sm:text-sm md:text-base font-medium tracking-[0.18em] uppercase text-white/45 max-w-2xl">
+            LA FALTA DE DISCIPLINA ESCONDE TU VIDA QUE QUIERES
+        </p>
+    </header>
+
+    <!-- CENTRO: CRONÓMETRO xx:xx:xx Y BOTÓN ÚNICO DE PLAY / PAUSA -->
+    <main class="flex-1 flex flex-col items-center justify-center my-auto py-8 z-10 w-full">
+        <div class="relative flex flex-col items-center justify-center">
+            <div id="timerDisplay"
+                 aria-live="off"
+                 class="tabular-nums font-light tracking-[-0.03em] text-purewhite select-none transition-all duration-300
+                        text-[4.5rem] leading-none
+                        sm:text-[7.5rem]
+                        md:text-[9.5rem]
+                        lg:text-[11.5rem]">
+                00:00:00
+            </div>
+
+            <!-- Estado minimalista en curso -->
+            <div id="sessionSubtitle" class="h-5 mt-5 flex items-center justify-center">
+                <span class="text-[11px] sm:text-xs font-medium uppercase tracking-[0.26em] text-white/30">
+                    LISTO
+                </span>
+            </div>
+        </div>
+
+        <!-- BOTÓN ÚNICO CIRCULAR DE PLAY / PAUSA (SOLO ICONO) -->
+        <div class="mt-10 sm:mt-12 flex items-center justify-center">
+            <button id="playPauseBtn"
+                    aria-label="Iniciar o pausar cronómetro"
+                    class="ios-modern-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-purewhite text-pureblack hover:bg-white/90 flex items-center justify-center shadow-[0_0_40px_rgba(255,255,255,0.22)]">
+                <!-- Ícono Play -->
+                <svg id="playIcon" class="w-8 h-8 sm:w-10 sm:h-10 ml-1" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.14v14l11-7-11-7z"/>
+                </svg>
+                <!-- Ícono Pausa -->
+                <svg id="pauseIcon" class="w-8 h-8 sm:w-10 sm:h-10 hidden" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/>
+                </svg>
+            </button>
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA: HORA LOCAL (IZQ), FIRMA (CENTRO), RACHA INTERACTIVA (DER) -->
+    <footer class="w-full grid grid-cols-3 items-end gap-2 pt-4 border-t border-white/10 z-10">
+
+        <!-- ABAJO IZQUIERDA: SOLO HORARIO AUTOMÁTICO xx:xx -->
+        <div class="flex items-center justify-start">
+            <span id="worldClockDisplay" class="tabular-nums text-xl sm:text-3xl font-semibold tracking-tight text-purewhite">
+                00:00
+            </span>
+        </div>
+
+        <!-- ABAJO CENTRO: keybyitaliano.dev -->
+        <div class="flex items-center justify-center text-center pb-0.5">
+            <a href="#top"
+               onclick="event.preventDefault();"
+               class="text-sm sm:text-lg font-medium tracking-[0.14em] text-white/60 hover:text-purewhite transition-colors duration-200">
+                keybyitaliano.dev
+            </a>
+        </div>
+
+        <!-- ABAJO DERECHA: RACHA INTERACTIVA (TOCAR PARA ABRIR PANEL) -->
+        <div class="flex items-center justify-end">
+            <button id="openStreakBtn"
+                    aria-label="Abrir panel de racha"
+                    title="Toca para gestionar tu racha y ver historial"
+                    class="ios-modern-btn group flex items-center gap-2 sm:gap-2.5 px-3 py-1.5 rounded-2xl border border-transparent hover:border-white/15 hover:bg-white/[0.06]">
+                <!-- Ícono de rayo moderno -->
+                <svg id="streakFlame" class="w-5 h-5 sm:w-7 sm:h-7 text-purewhite transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span id="streakText" class="tabular-nums text-lg sm:text-2xl font-semibold text-purewhite tracking-tight">
+                    1 día
+                </span>
+            </button>
+        </div>
+
+    </footer>
+
+    <!-- PANEL MODAL DE RACHA CON DESENFOQUE DE FONDO -->
+    <div id="streakModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="streakModalTitle"
+         class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-xl transition-opacity duration-200">
+
+        <div class="w-full max-w-md rounded-3xl bg-[#0D0D0F]/95 border border-white/15 p-6 sm:p-7 shadow-[0_25px_70px_rgba(0,0,0,0.9)] flex flex-col max-h-[85vh]">
+
+            <!-- Cabecera del Modal -->
+            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-purewhite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    <h2 id="streakModalTitle" class="text-sm sm:text-base font-bold uppercase tracking-[0.2em] text-purewhite">
+                        RACHA DE DISCIPLINA
+                    </h2>
+                </div>
+                <button id="closeStreakBtn"
+                        aria-label="Cerrar panel de racha"
+                        class="ios-modern-btn w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-purewhite flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Contador Principal + Botones - 1 y + 1 -->
+            <div class="py-6 flex flex-col items-center justify-center border-b border-white/10">
+                <span class="text-[11px] uppercase tracking-[0.24em] text-white/45 mb-2">RACHA ACTUAL</span>
+                <div id="modalStreakCount" class="tabular-nums text-5xl sm:text-6xl font-bold text-purewhite tracking-tight mb-6">
+                    1 día
+                </div>
+
+                <div class="flex items-center justify-center gap-4 w-full">
+                    <!-- Botón Retroceder (- 1) -->
+                    <button id="decrementStreakBtn"
+                            class="ios-modern-btn flex-1 py-3.5 px-4 rounded-2xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.12] text-purewhite font-semibold text-base tracking-wider flex items-center justify-center">
+                        - 1
+                    </button>
+
+                    <!-- Botón Aumentar (+ 1) -->
+                    <button id="incrementStreakBtn"
+                            class="ios-modern-btn flex-1 py-3.5 px-4 rounded-2xl bg-purewhite text-pureblack hover:bg-white/90 font-bold text-base tracking-wider flex items-center justify-center shadow-[0_0_24px_rgba(255,255,255,0.2)]">
+                        + 1
+                    </button>
+                </div>
+            </div>
+
+            <!-- Historial Cronológico con Fecha y Hora -->
+            <div class="pt-4 flex-1 flex flex-col min-h-0">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
+                        REGISTRO DE INCREMENTOS
+                    </span>
+                    <span id="historyCountBadge" class="text-[11px] tabular-nums text-white/40">
+                        0 registros
+                    </span>
+                </div>
+
+                <div id="streakHistoryList" class="custom-scroll overflow-y-auto space-y-2 pr-1 max-h-56">
+                    <!-- Se llena dinámicamente con JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL MODAL DE LISTA DE TAREAS (BOTÓN DOCUMENTO ARRIBA DERECHA) -->
+    <div id="tasksModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="tasksModalTitle"
+         class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-xl transition-opacity duration-200">
+
+        <div class="w-full max-w-md rounded-3xl bg-[#0D0D0F]/95 border border-white/15 p-6 sm:p-7 shadow-[0_25px_70px_rgba(0,0,0,0.9)] flex flex-col max-h-[85vh]">
+
+            <!-- Cabecera del Modal de Tareas -->
+            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-purewhite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="13"></line>
+                        <line x1="8" y1="17" x2="13" y2="17"></line>
+                    </svg>
+                    <h2 id="tasksModalTitle" class="text-sm sm:text-base font-bold uppercase tracking-[0.2em] text-purewhite">
+                        LISTA DE TAREAS
+                    </h2>
+                </div>
+                <button id="closeTasksBtn"
+                        aria-label="Cerrar lista de tareas"
+                        class="ios-modern-btn w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-purewhite flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Formulario para registrar una nueva tarea -->
+            <form id="addTaskForm" class="py-4 border-b border-white/10 flex items-center gap-2.5">
+                <input id="taskInput"
+                       type="text"
+                       maxlength="120"
+                       autocomplete="off"
+                       placeholder="Registrar nueva tarea..."
+                       class="flex-1 bg-white/[0.06] border border-white/15 focus:border-purewhite rounded-2xl px-4 py-3 text-sm text-purewhite placeholder-white/35 outline-none transition-colors">
+                <button type="submit"
+                        aria-label="Registrar tarea"
+                        title="Registrar tarea"
+                        class="ios-modern-btn w-11 h-11 rounded-2xl bg-purewhite text-pureblack hover:bg-white/90 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(255,255,255,0.18)]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Listado de tareas registradas -->
+            <div class="pt-4 flex-1 flex flex-col min-h-0">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
+                        TAREAS REGISTRADAS
+                    </span>
+                    <span id="tasksStatsBadge" class="text-[11px] tabular-nums text-white/40">
+                        0 / 0 completadas
+                    </span>
+                </div>
+
+                <div id="tasksListContainer" class="custom-scroll overflow-y-auto space-y-2 pr-1 max-h-64">
+                    <!-- Se llena dinámicamente con JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enlace a tu archivo JavaScript -->
+    <script src="js/script.js"></script>
+</body>
+</html>
