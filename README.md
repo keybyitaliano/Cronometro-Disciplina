@@ -1,5 +1,5 @@
 ## ⏱️ CRONOMETRO DE DISCIPLINA
-"LA FALTA DE DISCIPLINA ESCONDE TU VIDA QUE QUIERES"
+* "LA FALTA DE DISCIPLINA ESCONDE TU VIDA QUE QUIERES"
 
 Es una web creada para medir el tiempo real de enfoque diario con un cronómetro que arranca desde cero y avisa con sonido al iniciar, acompañar la rutina con la hora local automática, llevar el registro de racha con fecha y hora de cada avance y organizar las tareas del día marcándolas al completarlas.
 
